@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom global styles can be added here. For example, you can
+   enforce a consistent background colour or adjust the default font. */
+body {
+  @apply bg-gray-100 text-gray-800;
+}

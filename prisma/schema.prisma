@@ -1,0 +1,126 @@
+// Prisma schema defining the data model for the quotation management system.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  name       String?
+  email      String   @unique
+  password   String
+  createdAt  DateTime @default(now())
+
+  quotations Quotation[]
+}
+
+model Client {
+  id         Int      @id @default(autoincrement())
+  name       String
+  email      String?
+  phone      String?
+  address    String?
+  createdAt  DateTime @default(now())
+
+  contacts   ClientContact[]
+  quotations Quotation[]
+}
+
+model ClientContact {
+  id       Int    @id @default(autoincrement())
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  clientId Int
+  name     String
+  email    String?
+  phone    String?
+}
+
+model Component {
+  id            Int                        @id @default(autoincrement())
+  code          String                     @unique
+  name          String
+  cost          Float
+  specs         Json?
+  createdAt     DateTime                   @default(now())
+
+  tierPrices    TierPrice[]
+  quotationItems QuotationItem[]
+  templateItems QuotationTemplateItem[]
+}
+
+model PriceBook {
+  id         Int       @id @default(autoincrement())
+  name       String
+  currency   String
+  createdAt  DateTime  @default(now())
+
+  tierPrices TierPrice[]
+  quotations Quotation[]
+  templates  QuotationTemplate[]
+}
+
+model TierPrice {
+  id          Int        @id @default(autoincrement())
+  component   Component  @relation(fields: [componentId], references: [id], onDelete: Cascade)
+  componentId Int
+  priceBook   PriceBook  @relation(fields: [priceBookId], references: [id], onDelete: Cascade)
+  priceBookId Int
+  minQuantity Int
+  unitPrice   Float
+}
+
+model Quotation {
+  id         Int        @id @default(autoincrement())
+  number     String     @unique
+  client     Client     @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  clientId   Int
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     Int
+  priceBook  PriceBook  @relation(fields: [priceBookId], references: [id], onDelete: Cascade)
+  priceBookId Int
+  status     String
+  currency   String
+  date       DateTime   @default(now())
+  total      Float
+  notes      String?
+  createdAt  DateTime   @default(now())
+
+  items QuotationItem[]
+}
+
+model QuotationItem {
+  id          Int       @id @default(autoincrement())
+  quotation   Quotation  @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  quotationId Int
+  component   Component  @relation(fields: [componentId], references: [id], onDelete: Cascade)
+  componentId Int
+  description String?
+  quantity    Int
+  unitPrice   Float
+  totalPrice  Float
+}
+
+model QuotationTemplate {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?
+  priceBook   PriceBook @relation(fields: [priceBookId], references: [id], onDelete: Cascade)
+  priceBookId Int
+  createdAt   DateTime  @default(now())
+
+  items QuotationTemplateItem[]
+}
+
+model QuotationTemplateItem {
+  id          Int              @id @default(autoincrement())
+  template    QuotationTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  templateId  Int
+  component   Component        @relation(fields: [componentId], references: [id], onDelete: Cascade)
+  componentId Int
+  quantity    Int
+}
